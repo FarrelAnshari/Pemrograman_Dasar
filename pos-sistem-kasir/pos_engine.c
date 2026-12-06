@@ -296,7 +296,7 @@ void prosesTransaksiPOS(HashTable *ht, const User *kasir) {
             dibatalkan = true;
             break;
         }
-        if (uangBayar < totalBayar) {
+        if (uangBayar + 0.005 < totalBayar) {
             printf("[Kurang] Uang kurang Rp %.2f! Silakan masukkan nominal yang cukup.\n",
                    totalBayar - uangBayar);
             continue;
@@ -310,9 +310,10 @@ void prosesTransaksiPOS(HashTable *ht, const User *kasir) {
         return;
     }
 
-    if (uangBayar > totalBayar) {
+    if (uangBayar - totalBayar > 0.005) {
         printf("[Lunas] Kembalian pelanggan: Rp %.2f\n", uangBayar - totalBayar);
     } else {
+        uangBayar = totalBayar;
         printf("[Lunas] Uang pas. Terima kasih!\n");
     }
 
@@ -339,10 +340,14 @@ void prosesTransaksiPOS(HashTable *ht, const User *kasir) {
     trx.pajak = pajak;
     trx.totalBayar = totalBayar;
     trx.uangDibayar = uangBayar;
-    trx.kembalian = uangBayar - totalBayar;
+    trx.kembalian = (uangBayar - totalBayar > 0.005) ? (uangBayar - totalBayar) : 0.0;
 
-    simpanInventoriKeBinary(ht, FILE_PRODUK);
-    simpanTransaksiKeBinary(&trx, FILE_TRANSAKSI);
+    if (!simpanInventoriKeBinary(ht, FILE_PRODUK)) {
+        printf("[Peringatan] Gagal memperbarui file inventori %s.\n", FILE_PRODUK);
+    }
+    if (!simpanTransaksiKeBinary(&trx, FILE_TRANSAKSI)) {
+        printf("[Peringatan] Gagal mencatat transaksi ke %s.\n", FILE_TRANSAKSI);
+    }
     cetakStruk(&trx, keranjang);
     bebaskanKeranjang(&keranjang);
 }
