@@ -9,3 +9,7 @@ pemrograman-dasar-c/modul5
 pemrograman-dasar-c/modul6
 pemrograman-dasar-c/data_mahasiswa.txt
 data_mahasiswa.txt
+*.dat
+*.csv
+pos-sistem-kasir/pos_app
+pos-sistem-kasir/pos_app.exe
